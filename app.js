@@ -141,7 +141,7 @@ house.add(box(0.06, 0.2, LPD + 0.25, blackM, 0.25, LPH - 0.1, (0.25 - LPD) / 2))
 house.add(box(-LPX0 - 0.1, 0.02, LPD - 0.1, mat(0x2a2b2d, { roughness: 0.9 }), LPX0 / 2, LPH + 0.01, -LPD / 2));
 // vitt trärack: främre sida med öppnad grind + höger sida
 {
-  const y0 = LPH + 0.02, hgt = 1.0, rz = -0.1, rx1 = -0.12, rx0 = LPX0 + 0.08, gx0 = -1.7, gx1 = -0.8;
+  const y0 = LPH + 0.02, hgt = 1.0, rz = -0.1, rx1 = -0.12, rx0 = LPX0 + 0.08, gx0 = -1.3, gx1 = -0.3;
   const post = (x, z) => house.add(box(0.1, hgt, 0.1, whiteM, x, y0 + hgt / 2, z));
   for (const [x, z] of [[rx0, rz], [gx0, rz], [gx1, rz], [rx1, rz], [rx1, -LPD + 0.1]]) post(x, z);
   const panel = (xa, xb) => {
@@ -188,15 +188,15 @@ const ROSE = mat(0xc4501a, { roughness: 0.5, metalness: 0.5 });
 const HOLE = mat(0x222222, { roughness: 0.9 });
 const SOLE = mat(0xa57c4b, { roughness: 0.9 });
 
-// Tornet: spircentrum 3,07 x 1,40. Vänstra ytterspirorna sticker ca 1,0 m förbi den låga delens vänsterkant (x = -2,8).
+// Tornet: spircentrum 3,07 x 1,40. Högra ytterspirornas yttre kant i liv med hörnet på den låga delen (x = 0).
 const rS = 0.024, OVER = 1.0;
-const XL = LPX0 - OVER, TX0c = XL + rS, TX1c = TX0c + 3.07, XR = TX1c + rS;  // XL..XR = tornets ytterkant
+const XR = 0.0, TX1c = XR - rS, TX0c = TX1c - 3.07, XL = TX0c - rS;     // XL..XR = tornets ytterkant; högra ytterspirorna i liv med husets hörn (x = 0)
 const FAC = 0.65;                                                            // spirornas avstånd till låga delens fasad
 const TZ0c = FAC + rS, TZ1c = TZ0c + 1.40, ZF = FAC, ZB = TZ1c + rS;
 const xs = [TX0c, TX1c], zs = [TZ0c, TZ1c];
 const LV1 = 2.0, LV2 = LPH;                 // vilplan +2,0, topplan = balkonggolv (+4,0): två U-Trappor à 2,0 m
 const TOP = LV2 + 1.0, DECKS = [LV1, LV2];
-const GAP = [-1.8, -0.75];                 // passage (tornets vägg-sida) mot balkongen
+const GAP = [-1.4, -0.25];                 // passage (tornets vägg-sida) mot balkongen
 
 for (const x of xs) for (const z of zs) {
   tower.add(box(0.80, 0.05, 0.26, SOLE, x + (x < (XL + XR) / 2 ? 0.28 : -0.28), 0.025, z));
@@ -298,7 +298,7 @@ for (const x of xs) {
 // hjälplinje: låga delens vänsterkant
 {
   const m = new THREE.LineDashedMaterial({ color: 0xd32f2f, dashSize: 0.15, gapSize: 0.1 });
-  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(LPX0, 0, 2.3), new THREE.Vector3(LPX0, 7.8, 2.3), new THREE.Vector3(LPX0, 7.8, 0), new THREE.Vector3(LPX0, 0, 0)]);
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 2.3), new THREE.Vector3(0, 5.6, 2.3), new THREE.Vector3(0, 5.6, 0), new THREE.Vector3(0, 0, 0)]);
   const l = new THREE.Line(g, m); l.computeLineDistances(); l.name = 'dim'; scene.add(l);
 }
 
@@ -384,7 +384,7 @@ function dline(a, b) {
 }
 dline([TX0c, 0.02, 2.65], [TX1c, 0.02, 2.65]); label('3,07 m (spircentrum)', (TX0c + TX1c) / 2, 0.3, 2.65, 0.85);
 dline([XR + 0.45, 0.02, TZ0c], [XR + 0.45, 0.02, TZ1c]); label('1,40 m', XR + 0.95, 0.3, 1.4, 0.7);
-dline([LPX0, 0.02, 2.45], [XL, 0.02, 2.45]); label('≈ 1,0 m förbi låga delen', (LPX0 + XL) / 2 - 0.5, 0.75, 2.45, 0.9);
+label('Ytterspiror i liv med hörnet', 1.4, 5.6, 1.6, 1.0);
 label('+5,0 räcke', XL - 0.6, 5.0, 2.2, 0.75); label('+4,0 topplan = balkonggolv', XL - 0.9, 4.0, 2.2, 0.85); label('+2,0 vilplan', XL - 0.6, 2.0, 2.2, 0.75);
 label('Räcke öppnat (grind) – passage', -1.4, 5.5, 0.2, 0.95, '#1f6f6b');
 label('Låga delen: balkong ≈ +4,0', -1.2, 6.6, -1.0, 0.9, '#1f6f6b');
@@ -410,9 +410,9 @@ let hv = true; bh.onclick = () => { hv = !hv; house.visible = hv; bh.textContent
 const bt = document.createElement('button'); bt.className = 'alt'; bt.textContent = 'Dölj torn';
 bt.onclick = () => { tower.visible = !tower.visible; bt.textContent = tower.visible ? 'Dölj torn' : 'Visa torn'; }; bar.appendChild(bt);
 document.getElementById('bHide').onclick = e => { document.body.classList.toggle('compact'); e.target.textContent = document.body.classList.contains('compact') ? 'Mer info' : 'Dölj info'; };
-const bk = document.createElement('button'); bk.className = 'alt'; bk.textContent = 'Klätterskydd av/på';
+const bk = document.createElement('button'); bk.className = 'opt'; bk.textContent = 'Option: Klätterskydd av/på';
 bk.onclick = () => { window.setKlatter(!kskydd.visible); }; bar.appendChild(bk);
-const bdr = document.createElement('button'); bdr.className = 'alt'; bdr.textContent = 'Dörr öppen/stängd';
+const bdr = document.createElement('button'); bdr.className = 'opt'; bdr.textContent = 'Dörr öppen/stängd';
 bdr.onclick = () => { if (!kskydd.visible) window.setKlatter(true); window.setDoor(!doorOpen); }; bar.appendChild(bdr);
 const bp = document.createElement('button'); bp.className = 'alt'; bp.textContent = 'Delar';
 bp.onclick = () => { const p = document.getElementById('parts'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }; bar.appendChild(bp);
