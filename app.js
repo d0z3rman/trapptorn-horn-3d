@@ -83,7 +83,7 @@ const whiteM = mat(0xf4f4f0, { roughness: 0.6 });
 const blackM = mat(0x1b1c1e, { roughness: 0.5, metalness: 0.2 });
 const roofM = mat(0x3d3f44, { roughness: 0.85 });
 
-const HX0 = -14, HX1 = 0, HZ0 = -10.2, HZ1 = -1.2, EAVE = 7.4, RIDGE = 10.6;
+const HX0 = -14, HX1 = 0, HZ0 = -10.2, HZ1 = -1.2, EAVE = 7.0, RIDGE = 10.6;
 // main block
 house.add(box(HX1 - HX0, EAVE, HZ1 - HZ0, stucco, (HX0 + HX1) / 2, EAVE / 2, (HZ0 + HZ1) / 2));
 // plinth main facade + right wall
@@ -115,37 +115,52 @@ function windowAt(x, y, w, h, z = HZ1, frame = whiteM) {
   g.add(box(0.05, h, 0.1, frame, x, y, z + 0.045)); g.add(box(w, 0.05, 0.1, frame, x, y, z + 0.045));
   house.add(g);
 }
-for (const x of [-12.2, -9.6, -7.0, -4.6]) { windowAt(x, 2.5, 1.0, 1.5); windowAt(x, 5.6, 1.0, 1.5); }
+for (const x of [-12.2, -9.6, -7.0, -4.6]) { windowAt(x, 2.3, 1.0, 1.5); windowAt(x, 5.0, 1.0, 1.5); }
 windowAt(-4.4, 0.55, 1.8, 0.65, HZ1, mat(0xcfd3d6)); // basement window
 windowAt(-11.0, 0.55, 1.2, 0.6, HZ1, mat(0xcfd3d6));
 // balcony door above low part
-house.add(box(1.0, 2.2, 0.09, whiteM, -1.4, 5.1, HZ1 + 0.03));
-house.add(box(0.8, 2.0, 0.1, mat(0x23343f, { roughness: 0.15, metalness: 0.6 }), -1.4, 5.1, HZ1 + 0.04));
+house.add(box(1.0, 2.2, 0.09, whiteM, -1.4, 4.7, HZ1 + 0.03));
+house.add(box(0.8, 2.0, 0.1, mat(0x23343f, { roughness: 0.15, metalness: 0.6 }), -1.4, 4.7, HZ1 + 0.04));
 
-// low part (utbyggnad): x[-2.8,0], z[HZ1,0], top +4.0
-const LPX0 = -2.8, LPH = 4.0;
+// low part (utbyggnad): x[-2.8,0], z[HZ1,0], balkonggolv +3,5
+const LPX0 = -2.8, LPH = 3.5;
 house.add(box(2.8, LPH, 1.2, stucco, -1.4, LPH / 2, -0.6));
 house.add(box(2.84, 0.9, 1.24, plinthM, -1.4, 0.45, -0.6));
-house.add(box(0.28, LPH - 0.9, 0.06, trimM, -0.14, 0.9 + (LPH - 0.9) / 2, 0.03)); // corner trim front
-house.add(box(0.06, LPH - 0.9, 0.28, trimM, 0.03, 0.9 + (LPH - 0.9) / 2, -0.14)); // corner trim side
-// roof slab with gutter overhang
-house.add(box(3.1, 0.12, 1.6, blackM, -1.4 - 0.0, LPH + 0.0, -0.6 + 0.2)); // slab/gutter box ~ overhang 0.4 front
-house.add(box(3.1, 0.18, 0.16, blackM, -1.35, LPH - 0.12, 0.36)); // gutter profile front
-house.add(box(2.7, 0.05, 1.5, mat(0x2a2b2d, { roughness: 0.9 }), -1.4, LPH + 0.085, -0.45)); // decking/membrane
-// white wooden balcony railing (front, right, left)
+house.add(box(0.28, LPH - 0.9, 0.06, trimM, -0.14, 0.9 + (LPH - 0.9) / 2, 0.03));
+house.add(box(0.06, LPH - 0.9, 0.28, trimM, 0.03, 0.9 + (LPH - 0.9) / 2, -0.14));
+// balkongplatta med stupränna (framkant ca 0,22 m ut)
+house.add(box(3.1, 0.14, 1.42, blackM, -1.4, LPH - 0.07, -0.49));
+house.add(box(3.1, 0.2, 0.06, blackM, -1.4, LPH - 0.1, 0.24));
+house.add(box(2.7, 0.02, 1.3, mat(0x2a2b2d, { roughness: 0.9 }), -1.4, LPH + 0.01, -0.55));
+// vitt räcke (front med öppnad grind, höger, vänster)
+const rwood = [];
 {
-  const y0 = LPH + 0.11, hgt = 1.0;
-  const rz = -0.1, rx1 = -0.12, rx0 = -2.7;
-  const posts = [[rx0, rz], [-1.4, rz], [rx1, rz], [rx1, -1.1], [rx0, -1.1]];
-  for (const [x, z] of posts) house.add(box(0.1, hgt, 0.1, whiteM, x, y0 + hgt / 2, z));
-  const rail = (x, z, w, d) => { house.add(box(w, 0.07, d, whiteM, x, y0 + hgt, z)); house.add(box(w, 0.05, d, whiteM, x, y0 + 0.08, z)); };
-  rail(-1.41, rz, 2.7, 0.11); rail(rx1, -0.6, 0.11, 1.1); rail(rx0, -0.6, 0.11, 1.1);
-  for (let x = rx0 + 0.1; x < rx1; x += 0.1) house.add(box(0.035, hgt - 0.1, 0.035, whiteM, x, y0 + hgt / 2, rz));
-  for (let z = -1.05; z < rz; z += 0.1) { house.add(box(0.035, hgt - 0.1, 0.035, whiteM, rx1, y0 + hgt / 2, z)); house.add(box(0.035, hgt - 0.1, 0.035, whiteM, rx0, y0 + hgt / 2, z)); }
+  const y0 = LPH + 0.02, hgt = 1.0;
+  const rz = -0.1, rx1 = -0.12, rx0 = -2.7, gx0 = -1.7, gx1 = -0.7;
+  const post = (x, z) => house.add(box(0.1, hgt, 0.1, whiteM, x, y0 + hgt / 2, z));
+  for (const [x, z] of [[rx0, rz], [gx0, rz], [gx1, rz], [rx1, rz], [rx1, -1.1], [rx0, -1.1]]) post(x, z);
+  const panel = (xa, xb, parent) => {
+    const w = xb - xa, g = new THREE.Group();
+    const add = (ww, hh, dd, x, y) => { const b = box(ww, hh, dd, whiteM, x, y, 0); g.add(b); };
+    add(w, 0.07, 0.11, w / 2, hgt); add(w, 0.05, 0.11, w / 2, 0.08);
+    for (let x = 0.1; x < w - 0.04; x += 0.1) add(0.035, hgt - 0.1, 0.035, x, hgt / 2);
+    return g;
+  };
+  const p1 = panel(rx0, gx0); p1.position.set(rx0, y0, rz); house.add(p1);
+  const p3 = panel(gx1, rx1); p3.position.set(gx1, y0, rz); house.add(p3);
+  // öppnad grind: hängd på vänster stolpe, svängd in på balkongen
+  const gate = panel(gx0, gx1); gate.position.set(gx0, y0, rz); gate.rotation.y = THREE.MathUtils.degToRad(78); house.add(gate);
+  // sidoräcken
+  for (const x of [rx1, rx0]) {
+    const g = new THREE.Group();
+    g.add(box(0.11, 0.07, 1.0, whiteM, 0, hgt, -0.5)); g.add(box(0.11, 0.05, 1.0, whiteM, 0, 0.08, -0.5));
+    for (let z = 0.1; z < 0.95; z += 0.1) g.add(box(0.035, hgt - 0.1, 0.035, 0, hgt / 2, -z));
+    g.position.set(x, y0, rz); house.add(g);
+  }
 }
-// downpipe
-tube([-2.95, 0, HZ1 + 0.06], [-2.95, 7.3, HZ1 + 0.06], 0.045, blackM, house);
-tube([-2.95, 3.9, HZ1 + 0.06], [-2.95, 3.9, 0.3], 0.04, blackM, house);
+// stuprör
+tube([-2.95, 0, HZ1 + 0.06], [-2.95, 6.9, HZ1 + 0.06], 0.045, blackM, house);
+tube([-2.95, 3.35, HZ1 + 0.06], [-2.95, 3.35, 0.2], 0.04, blackM, house);
 
 // hedge + trees on the right
 {
@@ -175,50 +190,50 @@ const ROSE = mat(0xc4501a, { roughness: 0.5, metalness: 0.5 });
 const HOLE = mat(0x222222, { roughness: 0.9 });
 const SOLE = mat(0xa57c4b, { roughness: 0.9 });
 
-// Ytterspirornas yttre kant i liv med husets hörn (x=0). Spircentrum-avstånd 3,07 x 1,40 (systemmått).
-const rS = 0.024;
-const TX1c = -rS, TX0c = TX1c - 3.07;           // spircentrum x
-const TZ0c = 0.50 + rS, TZ1c = TZ0c + 1.40;     // 0,50 m från fasad (stuprännans överhäng)
+// Tornet: spircentrum 3,07 x 1,40. Vänstra ytterspirorna sticker ca 1,0 m förbi den låga delens vänsterkant (x = -2,8).
+const rS = 0.024, OVER = 1.0;
+const XL = LPX0 - OVER, TX0c = XL + rS, TX1c = TX0c + 3.07, XR = TX1c + rS;  // XL..XR = tornets ytterkant
+const FAC = 0.65;                                                            // spirornas avstånd till låga delens fasad
+const TZ0c = FAC + rS, TZ1c = TZ0c + 1.40, ZF = FAC, ZB = TZ1c + rS;
 const xs = [TX0c, TX1c], zs = [TZ0c, TZ1c];
-const TOP = 5.0, DECKS = [2.0, 4.0];
-const XL = TX0c - rS, XR = 0.0, ZF = TZ0c - rS, ZB = TZ1c + rS;
+const LV1 = 1.5, LV2 = LPH;                 // vilplan +1,5, topplan = balkonggolv (+3,5)
+const TOP = LV2 + 1.0, DECKS = [LV1, LV2];
+const GAP = [-1.95, -0.75];                 // passage (tornets vägg-sida) mot balkongen
 
-// standards: sole board, bottenskruv 111.040 + startkrans 201.000, spira 200.xxx
 for (const x of xs) for (const z of zs) {
-  tower.add(box(0.80, 0.05, 0.26, SOLE, x + (x < -1.5 ? 0.28 : -0.28), 0.025, z));
-  tower.add(box(0.15, 0.012, 0.15, DIAG, x, 0.056, z));                  // fotplatta
-  tube([x, 0.06, z], [x, 0.42, z], 0.016, STD, tower);                    // bottenskruv
+  tower.add(box(0.80, 0.05, 0.26, SOLE, x + (x < (XL + XR) / 2 ? 0.28 : -0.28), 0.025, z));
+  tower.add(box(0.15, 0.012, 0.15, DIAG, x, 0.056, z));
+  tube([x, 0.06, z], [x, 0.42, z], 0.016, STD, tower);
   const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 6), DIAG); nut.position.set(x, 0.2, z); nut.castShadow = true; tower.add(nut);
-  tube([x, 0.38, z], [x, 0.82, z], 0.0295, STD, tower);                   // startkrans
-  tube([x, 0.78, z], [x, TOP, z], rS, STD, tower);                        // spira
-  for (const y of [2.0, 4.0]) { const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.1, 12), STD); sl.position.set(x, y + 0.02, z); sl.castShadow = true; tower.add(sl); } // skarv
+  tube([x, 0.38, z], [x, 0.82, z], 0.0295, STD, tower);
+  tube([x, 0.78, z], [x, TOP, z], rS, STD, tower);
+  for (const y of [2.0, 3.5]) { const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.1, 12), STD); sl.position.set(x, y + 0.02, z); sl.castShadow = true; tower.add(sl); }
 }
-// rosettes (flänsar med hål) every 0,5 m
 function rosette(x, y, z) {
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.01, 18), ROSE); ring.position.set(x, y, z); ring.castShadow = true; tower.add(ring);
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8;
     const h = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 6), HOLE); h.position.set(x + Math.cos(a) * 0.045, y, z + Math.sin(a) * 0.045); tower.add(h); }
 }
-for (const x of xs) for (const z of zs) for (let y = 0.5; y <= 4.5; y += 0.5) if (y > 0.6) rosette(x, y, z);
-for (const x of xs) for (const z of zs) rosette(x, 0.5, z);
-// ledgers with wedge heads
-function ledger(a, b, m = LED) {
-  tube(a, b, 0.0205, m, tower);
-  for (const p of [a, b]) { const h = box(0.06, 0.075, 0.06, LEDD, p[0], p[1], p[2]); tower.add(h); }
+for (const x of xs) for (const z of zs) for (let y = 0.5; y <= TOP - 0.5; y += 0.5) rosette(x, y, z);
+function ledger(a, b, m = LED, g = tower) {
+  tube(a, b, 0.0205, m, g);
+  for (const p of [a, b]) g.add(box(0.06, 0.075, 0.06, LEDD, p[0], p[1], p[2]));
 }
-const ledAt = (y, ends = true) => {
-  for (const z of zs) ledger([xs[0] + 0.06, y, z], [xs[1] - 0.06, y, z]);      // O-Horisontal 201.307
-  if (ends) for (const x of xs) ledger([x, y, zs[0] + 0.06], [x, y, zs[1] - 0.06]); // O-Horisontal 201.140
-};
-[0.5, 2.0, 4.0].forEach(y => ledAt(y));
-for (const d of DECKS) { ledAt(d + 0.5); ledAt(d + 1.0); }
-// diagonals (204.307 outer long side; 204.140 on the ends), with couplers
+function ledAt(y, wallGap = false) {
+  ledger([xs[0] + 0.06, y, zs[1]], [xs[1] - 0.06, y, zs[1]]);
+  if (wallGap) ledger([xs[0] + 0.06, y, zs[0]], [GAP[0], y, zs[0]]);   // vägg-sidan öppen vid passagen
+  else ledger([xs[0] + 0.06, y, zs[0]], [xs[1] - 0.06, y, zs[0]]);
+  for (const x of xs) ledger([x, y, zs[0] + 0.06], [x, y, zs[1] - 0.06]);
+}
+[0.5, LV1, LV2].forEach(y => ledAt(y));
+ledAt(LV1 + 0.5); ledAt(LV1 + 1.0);
+ledAt(LV2 + 0.5, true); ledAt(LV2 + 1.0, true);
 function diag(p, q) { tube(p, q, 0.012, DIAG, tower); for (const c of [p, q]) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), DIAG); s.position.set(...c); tower.add(s); } }
 diag([xs[0], 0.5, zs[1]], [xs[1], 2.5, zs[1]]); diag([xs[1], 2.5, zs[1]], [xs[0], 4.5, zs[1]]);
 diag([xs[1], 0.5, zs[0]], [xs[1], 2.5, zs[1]]); diag([xs[1], 2.5, zs[0]], [xs[1], 4.5, zs[1]]);
 diag([xs[0], 0.5, zs[1]], [xs[0], 2.5, zs[0]]); diag([xs[0], 2.5, zs[1]], [xs[0], 4.5, zs[0]]);
 
-// decks (U-Plank 32 / 308.307)
+// golv (U-Plank 32 / 308.307)
 const LW = 0.61;
 const wallLane = [ZF + 0.02, ZF + 0.02 + 0.73], stairLane = [ZB - 0.02 - LW, ZB - 0.02];
 function planks(xa, xb, za, zb, y) {
@@ -226,64 +241,134 @@ function planks(xa, xb, za, zb, y) {
   for (let i = 0; i < n; i++) {
     const zc = za + w * (i + 0.5), L = xb - xa - 0.01;
     tower.add(box(L, 0.045, w - 0.012, PLANK, (xa + xb) / 2, y - 0.0225, zc));
-    tower.add(box(L, 0.012, 0.03, PLANKD, (xa + xb) / 2, y + 0.002, zc));              // ribbad anti-slip rand
-    for (const ex of [xa, xb]) tower.add(box(0.06, 0.05, w - 0.02, PLANKD, ex + (ex === xa ? 0.03 : -0.03), y - 0.05, zc)); // plankkrokar
+    tower.add(box(L, 0.012, 0.03, PLANKD, (xa + xb) / 2, y + 0.002, zc));
+    for (const ex of [xa, xb]) tower.add(box(0.06, 0.05, w - 0.02, PLANKD, ex + (ex === xa ? 0.03 : -0.03), y - 0.05, zc));
   }
 }
 function toeX(xa, xb, z, y) { tower.add(box(xb - xa, 0.15, 0.025, TOE, (xa + xb) / 2, y + 0.075, z)); }
 function toeZ(za, zb, x, y) { tower.add(box(0.025, 0.15, zb - za, TOE, x, y + 0.075, (za + zb) / 2)); }
-const LAND = 0.47, F1 = [-0.40, -2.60], F2 = [-2.60, -0.50];
-for (const d of DECKS) {
-  planks(XL + 0.03, XR - 0.03, wallLane[0], wallLane[1], d);
-  toeX(XL, XR, ZF + 0.02, d);
-}
-planks(XL + 0.03, XL + LAND + 0.03, stairLane[0], stairLane[1], 2.0);   // vilplan +2,0 (vänster ände)
-planks(-0.50, XR - 0.03, stairLane[0], stairLane[1], 4.0);               // topplan +4,0 (höger ände)
+const LAND = 0.47, F1 = [XR - 0.40, XR - 2.60], F2 = [XR - 2.60, XR - 0.50];
+for (const d of DECKS) planks(XL + 0.03, XR - 0.03, wallLane[0], wallLane[1], d);
+toeX(XL, XR, ZF + 0.02, LV1); toeX(XL, GAP[0], ZF + 0.02, LV2);
+planks(XL + 0.03, XL + LAND + 0.03, stairLane[0], stairLane[1], LV1);   // vilplan
+planks(XR - 0.50, XR - 0.03, stairLane[0], stairLane[1], LV2);          // topplan
 for (const d of DECKS) { toeZ(ZF + 0.02, ZB, XL + 0.01, d); toeZ(ZF + 0.02, ZB, XR - 0.01, d); toeX(XL, XR, ZB - 0.01, d); }
-
-// U-Trappa 400.307 (aluminium) + utvändigt trappräcke 445.307
-function flight(xa, xb, ya, yb) {
-  const n = 12, rise = yb - ya, zc = (stairLane[0] + stairLane[1]) / 2;
+// U-konsoler 0,39 (206.039) + U-Plank 19 (319.307) på topplanet: bygger ut golvet över stuprännan mot balkonggolvet
+{
+  for (const x of xs) {
+    tube([x, LV2 - 0.04, zs[0]], [x, LV2 - 0.04, ZF - 0.39], 0.018, LED, tower);
+    tube([x, LV2 - 0.45, zs[0]], [x, LV2 - 0.04, ZF - 0.39], 0.011, DIAG, tower);
+  }
+  planks(XL + 0.03, XR - 0.03, ZF - 0.39, ZF + 0.02, LV2);
+}
+// trappor
+function flight(xa, xb, ya, yb, n) {
+  const rise = yb - ya, zc = (stairLane[0] + stairLane[1]) / 2;
   for (const z of [stairLane[0] + 0.02, stairLane[1] - 0.02]) {
-    tube([xa, ya - 0.04, z], [xb, yb - 0.04, z], 0.03, ALU, tower);   // vangstycke
+    tube([xa, ya - 0.04, z], [xb, yb - 0.04, z], 0.03, ALU, tower);
     tube([xa, ya - 0.1, z], [xb, yb - 0.1, z], 0.012, ALU, tower);
   }
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n, x = xa + (xb - xa) * t, y = ya + rise * (i + 1) / n, dx = Math.abs(xb - xa) / n;
     tower.add(box(dx + 0.02, 0.035, LW - 0.02, ALU, x, y - 0.02, zc));
-    for (const g of [-0.2, 0, 0.2]) tower.add(box(dx * 0.7, 0.008, 0.012, PLANKD, x, y, zc + g * LW / 0.61 * 0.8));
-    tower.add(box(0.025, 0.03, LW - 0.02, ALU, x + (xb > xa ? 1 : -1) * (dx / 2 + 0.012), y - 0.02, zc)); // trappnos
+    for (const g of [-0.16, 0, 0.16]) tower.add(box(dx * 0.7, 0.008, 0.012, PLANKD, x, y, zc + g));
+    tower.add(box(0.025, 0.03, LW - 0.02, ALU, x + (xb > xa ? 1 : -1) * (dx / 2 + 0.012), y - 0.02, zc));
   }
-  const hz = [stairLane[0] + 0.01, stairLane[1] - 0.01];
-  for (const z of hz) {
+  for (const z of [stairLane[0] + 0.01, stairLane[1] - 0.01]) {
     tube([xa, ya + 0.95, z], [xb, yb + 0.95, z], 0.02, LED, tower);
     tube([xa, ya + 0.5, z], [xb, yb + 0.5, z], 0.014, LED, tower);
     for (const t of [0.04, 0.35, 0.65, 0.96]) { const x = xa + (xb - xa) * t, y = ya + rise * t; tube([x, y - 0.02, z], [x, y + 0.95, z], 0.014, LED, tower); }
   }
 }
-flight(F1[0], F1[1], 0.0, 2.0);
-flight(F2[0], F2[1], 2.0, 4.0);
-// guardrails around stairwell openings
+flight(F1[0], F1[1], 0.0, LV1, 9);
+flight(F2[0], F2[1], LV1, LV2, 12);
 {
   const zm = (wallLane[1] + stairLane[0]) / 2;
-  for (const y of [4.5, 5.0]) tube([XL + 0.02, y, zm], [-0.50, y, zm], 0.018, LED, tower);
-  tube([-0.50, 4.0, zm], [-0.50, 5.0, zm], 0.015, LED, tower);
-  for (const y of [2.5, 3.0]) tube([XL + 0.02, y, zm], [-2.6, y, zm], 0.018, LED, tower);
-  tube([-2.6, 2.0, zm], [-2.6, 3.0, zm], 0.015, LED, tower);
-  toeX(XL, XL + LAND, stairLane[0], 2.0); toeX(-0.5, XR, stairLane[0], 4.0);
+  for (const y of [LV2 + 0.5, LV2 + 1.0]) tube([XL + 0.02, y, zm], [XR - 0.50, y, zm], 0.018, LED, tower);
+  tube([XR - 0.50, LV2, zm], [XR - 0.50, LV2 + 1.0, zm], 0.015, LED, tower);
+  for (const y of [LV1 + 0.5, LV1 + 1.0]) tube([XL + 0.02, y, zm], [F2[0], y, zm], 0.018, LED, tower);
+  tube([F2[0], LV1, zm], [F2[0], LV1 + 1.0, zm], 0.015, LED, tower);
+  toeX(XL, XL + LAND, stairLane[0], LV1); toeX(XR - 0.5, XR, stairLane[0], LV2);
 }
-// väggstag +3,5 on the inner standards (fasta kopplingar strax under tvärbommen)
+// väggstag ca +3,0 (strax under topplanet)
 for (const x of xs) {
-  tube([x, 3.5, zs[0]], [x, 3.5, 0.0], 0.02, DIAG, tower);
-  tower.add(box(0.12, 0.12, 0.012, DIAG, x, 3.5, 0.006));
-  const c = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), DIAG); c.position.set(x, 3.5, zs[0]); tower.add(c);
+  const zt = x > LPX0 ? 0.0 : HZ1;
+  tube([x, 3.0, zs[0]], [x, 3.0, zt], 0.02, DIAG, tower);
+  tower.add(box(0.12, 0.12, 0.012, DIAG, x, 3.0, zt + 0.006));
+  const c = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), DIAG); c.position.set(x, 3.0, zs[0]); tower.add(c);
 }
-// corner reference line at the house corner
+// hjälplinje: låga delens vänsterkant
 {
   const m = new THREE.LineDashedMaterial({ color: 0xd32f2f, dashSize: 0.15, gapSize: 0.1 });
-  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.0, 2.3), new THREE.Vector3(0, 5.6, 2.3), new THREE.Vector3(0, 5.6, 0), new THREE.Vector3(0, 0, 0)]);
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(LPX0, 0, 2.3), new THREE.Vector3(LPX0, 5.2, 2.3), new THREE.Vector3(LPX0, 5.2, 0), new THREE.Vector3(LPX0, 0, 0)]);
   const l = new THREE.Line(g, m); l.computeLineDistances(); l.name = 'dim'; scene.add(l);
 }
+
+// ---------- KLÄTTERSKYDD (option): TRP-plåt 2,5 m + plywooddörr ----------
+const kskydd = new THREE.Group(); kskydd.visible = false; scene.add(kskydd);
+const TRPM = new THREE.MeshStandardMaterial({ color: 0xcfd6dc, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide });
+const KH = 2.5;
+function trpGeom(w, h) {                       // trapetsprofil, pitch 0,10 m, höjd 20 mm
+  const sh = new THREE.Shape(); const pitch = 0.10, hh = 0.02; let x = -w / 2; sh.moveTo(x, 0);
+  const pts = [[0, 0]]; let up = false;
+  while (x < w / 2 - 1e-6) {
+    const seg = [[0.02, 0], [0.01, hh], [0.04, hh], [0.01, 0], [0.02, 0]];  // ~0.10
+    let dx = 0, base = 0;
+    for (const [d, y] of seg) { const nx = Math.min(x + d + dx * 0, w / 2); x = nx; sh.lineTo(x, y); if (x >= w / 2) break; }
+  }
+  sh.lineTo(w / 2, -0.002); sh.lineTo(-w / 2, -0.002); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2); return g;
+}
+function trp(w, h, x, y, z, ry) {
+  const me = new THREE.Mesh(trpGeom(w, h), TRPM); me.position.set(x, y, z); me.rotation.y = ry; me.castShadow = true; me.receiveShadow = true; kskydd.add(me); return me;
+}
+function fast(x, y, z) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 8), DIAG); s.position.set(x, y, z); s.rotation.x = Math.PI / 2; kskydd.add(s); }
+const xo = XL - 0.03, xr = XR + 0.03, zo = ZB + 0.03, zw = ZF - 0.03;   // plåtplan utanför spirorna
+// extra horisontaler (stöd för plåten) vid +1,0 / +2,0 / +2,5 på ytterkanterna
+for (const y of [1.0, 2.0, 2.5]) {
+  for (const z of zs) ledger([xs[0] + 0.06, y, z], [xs[1] - 0.06, y, z], LED, kskydd);
+  for (const x of xs) ledger([x, y, zs[0] + 0.06], [x, y, zs[1] - 0.06], LED, kskydd);
+}
+const nL = Math.ceil((XR - XL) / 1.05), wL = (XR - XL) / nL;
+for (let i = 0; i < nL; i++) {
+  const xc = XL + wL * (i + 0.5);
+  trp(wL - 0.01, KH, xc, 0.0, zo, Math.PI);            // långsida (ut)
+  trp(wL - 0.01, KH, xc, 0.0, zw, 0);                  // vägg-sida
+  for (const y of [0.5, 1.5, 2.4]) for (const dx of [-0.3, 0.3]) { fast(xc + dx, y, zo + 0.025); fast(xc + dx, y, zw - 0.025); }
+}
+trp(ZB - ZF - 0.01, KH, xo, 0.0, (ZF + ZB) / 2, Math.PI / 2);   // vänster kortsida
+// höger kortsida: plåt vid vägg-sidan + sektion över dörren
+const DW = 0.95, DH = 2.1, dz1 = ZB - 0.07, dz0 = dz1 - DW;
+trp(dz0 - ZF - 0.01, KH, xr, 0.0, (ZF + dz0) / 2, -Math.PI / 2);
+trp(DW, KH - DH, xr, DH, (dz0 + dz1) / 2, -Math.PI / 2);
+trp(0.06, KH, xr, 0.0, dz1 + 0.035, -Math.PI / 2);
+// dörr av plywood på ram (hakas på spirorna), gångjärn vid vägg-sidan
+const PLY = new THREE.MeshStandardMaterial({ map: noiseTex('#d1ad76', ['#c19a62', '#dcbb86', '#b58c54'], 5000, 256, [1, 2]), roughness: 0.8 });
+const FRM = mat(0x8c6a3f, { roughness: 0.9 });
+const doorPivot = new THREE.Group(); doorPivot.position.set(xr + 0.025, 0.02, dz0); kskydd.add(doorPivot);
+{
+  const d = new THREE.Group(); d.position.set(0, 0, DW / 2); doorPivot.add(d);
+  const add = (w, h, dd, m, x, y, z) => { const b = box(w, h, dd, m, x, y, z); d.add(b); return b; };
+  add(0.018, DH - 0.02, DW - 0.02, PLY, 0, DH / 2, 0);                              // plywood 18 mm
+  for (const y of [0.04, DH - 0.04]) add(0.045, 0.07, DW - 0.02, FRM, -0.03, y, 0);    // reglar bak (vågräta)
+  for (const z of [-DW / 2 + 0.05, DW / 2 - 0.05]) add(0.045, DH - 0.02, 0.07, FRM, -0.03, DH / 2, z);
+  const br = add(0.045, 0.06, 1.6, FRM, -0.03, DH / 2, 0); br.rotation.x = Math.atan2(DH - 0.3, DW - 0.3);   // snedstöd
+  // hasp + hänglås (utsida)
+  add(0.015, 0.06, 0.18, DIAG, 0.016, 1.05, DW / 2 - 0.12);
+  add(0.04, 0.07, 0.05, mat(0xd2a21b, { roughness: 0.4, metalness: 0.8 }), 0.04, 1.0, DW / 2 - 0.1);
+  const sh = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 6, 12, Math.PI), DIAG); sh.position.set(0.04, 1.04, DW / 2 - 0.1); d.add(sh);
+  // handtag
+  add(0.03, 0.02, 0.12, DIAG, 0.025, 1.0, -DW / 2 + 0.12);
+  // gångjärnshakar (hängs på ledare/spira)
+  for (const y of [0.35, 1.75]) { const hk = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 12), DIAG); hk.position.set(-0.03, y, -DW / 2); hk.rotation.x = Math.PI / 2; d.add(hk); }
+}
+let doorOpen = false;
+function setDoor(o) { doorOpen = o; doorPivot.rotation.y = o ? THREE.MathUtils.degToRad(100) : 0; }
+setDoor(false);
+// dörrens spirhakar syns på spiran
+window.setKlatter = on => { kskydd.visible = on; };
+window.setDoor = setDoor;
 
 // ---------- dimension labels ----------
 const dimGroup = new THREE.Group(); dimGroup.name = 'dim'; scene.add(dimGroup);
@@ -299,20 +384,21 @@ function dline(a, b) {
   const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
   const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xb3261e, depthTest: false })); l.renderOrder = 9; dimGroup.add(l);
 }
-dline([TX0c, 0.02, 2.35], [TX1c, 0.02, 2.35]); label('3,07 m', -1.55, 0.35, 2.35, 0.8);
-dline([0.45, 0.02, TZ0c], [0.45, 0.02, TZ1c]); label('1,40 m', 0.95, 0.35, 1.2, 0.8);
-label('+4,0 topplan', -3.3, 4.0, 2.25, 0.8); label('+5,0 räcke', -3.3, 5.1, 2.25, 0.8);
-label('+2,0 vilplan', -3.3, 2.0, 2.25, 0.8);
-label('Ytterspiror i liv med hörnet', 0.9, 5.8, 1.6, 1.05);
-label('Takterrass ≈ +4,0', -1.4, 6.1, -0.3, 0.9, '#1f6f6b');
+dline([TX0c, 0.02, 2.65], [TX1c, 0.02, 2.65]); label('3,07 m (spircentrum)', (TX0c + TX1c) / 2, 0.3, 2.65, 0.85);
+dline([XR + 0.45, 0.02, TZ0c], [XR + 0.45, 0.02, TZ1c]); label('1,40 m', XR + 0.95, 0.3, 1.4, 0.7);
+dline([LPX0, 0.02, 2.45], [XL, 0.02, 2.45]); label('≈ 1,0 m förbi låga delen', (LPX0 + XL) / 2 - 0.5, 0.75, 2.45, 0.9);
+label('+4,5 räcke', XL - 0.6, 4.5, 2.2, 0.75); label('+3,5 topplan = balkonggolv', XL - 0.9, 3.5, 2.2, 0.85); label('+1,5 vilplan', XL - 0.6, 1.5, 2.2, 0.75);
+label('Räcke öppnat (grind) – passage', -1.2, 5.0, 0.2, 0.95, '#1f6f6b');
+label('Låga delen, balkong ≈ +3,5', -1.4, 5.9, -0.5, 0.9, '#1f6f6b');
 
 // ---------- views ----------
 const views = {
-  'Som fotot': { p: [-1.6, 1.7, 15.5], t: [-1.3, 2.9, 0], fov: 40 },
-  'Från höger': { p: [10.5, 3.2, 6.0], t: [-1.2, 2.3, 0.8], fov: 45 },
-  'Från vänster': { p: [-9.5, 3.0, 7.5], t: [-1.2, 2.5, 0.8], fov: 45 },
-  'Nära': { p: [-1.0, 2.2, 7.0], t: [-1.5, 2.6, 1.0], fov: 45 },
-  'Uppifrån': { p: [-1.2, 11, 5.5], t: [-1.5, 2.0, 0.5], fov: 45 },
+  'Som fotot': { p: [-1.6, 1.7, 15.5], t: [-1.6, 2.5, 0], fov: 40 },
+  'Från höger': { p: [10.5, 3.0, 7.0], t: [-2.0, 2.0, 0.8], fov: 45 },
+  'Från vänster': { p: [-11.5, 3.0, 7.5], t: [-2.0, 2.2, 0.8], fov: 45 },
+  'Nära': { p: [-1.0, 2.0, 7.5], t: [-2.2, 2.2, 1.0], fov: 45 },
+  'Dörr': { p: [5.5, 1.7, 6.5], t: [-1.6, 1.5, 1.2], fov: 45 },
+  'Uppifrån': { p: [-2.0, 10.5, 5.5], t: [-2.0, 1.5, 0.3], fov: 45 },
 };
 function setView(n) { const v = views[n]; camera.position.set(...v.p); controls.target.set(...v.t); camera.fov = v.fov; camera.updateProjectionMatrix(); controls.update(); }
 window.setView = setView;
@@ -325,9 +411,15 @@ let hv = true; bh.onclick = () => { hv = !hv; house.visible = hv; bh.textContent
 const bt = document.createElement('button'); bt.className = 'alt'; bt.textContent = 'Dölj torn';
 bt.onclick = () => { tower.visible = !tower.visible; bt.textContent = tower.visible ? 'Dölj torn' : 'Visa torn'; }; bar.appendChild(bt);
 document.getElementById('bHide').onclick = e => { document.body.classList.toggle('compact'); e.target.textContent = document.body.classList.contains('compact') ? 'Mer info' : 'Dölj info'; };
+const bk = document.createElement('button'); bk.className = 'alt'; bk.textContent = 'Klätterskydd av/på';
+bk.onclick = () => { window.setKlatter(!kskydd.visible); }; bar.appendChild(bk);
+const bdr = document.createElement('button'); bdr.className = 'alt'; bdr.textContent = 'Dörr öppen/stängd';
+bdr.onclick = () => { if (!kskydd.visible) window.setKlatter(true); window.setDoor(!doorOpen); }; bar.appendChild(bdr);
 const bp = document.createElement('button'); bp.className = 'alt'; bp.textContent = 'Delar';
 bp.onclick = () => { const p = document.getElementById('parts'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }; bar.appendChild(bp);
 const q = new URLSearchParams(location.search);
+if (q.get('klatter')) window.setKlatter(true);
+if (q.get('dorr') === 'open') window.setDoor(true);
 if (q.get('noinfo')) document.body.classList.add('noinfo');
 setView(q.get('vy') && views[q.get('vy')] ? q.get('vy') : 'Från höger');
 if (q.get('nodim')) scene.traverse(o => { if (o.name === 'dim') o.visible = false; });
