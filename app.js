@@ -245,11 +245,13 @@ function planks(xa, xb, za, zb, y) {
 }
 function toeX(xa, xb, z, y) { tower.add(box(xb - xa, 0.15, 0.025, TOE, (xa + xb) / 2, y + 0.075, z)); }
 function toeZ(za, zb, x, y) { tower.add(box(0.025, 0.15, zb - za, TOE, x, y + 0.075, (za + zb) / 2)); }
-const LAND = 0.47, F1 = [XR - 0.40, XR - 2.60], F2 = [XR - 2.60, XR - 0.50];
+// Båda löpen går åt SAMMA håll (vänster → höger). Från vilplanet går man runt på väggsidans gångbana tillbaka till nästa löps början.
+const S0 = XL + 0.45, S1 = XR - 0.50, F1 = [S0, S1], F2 = [S0, S1];
 for (const d of DECKS) planks(XL + 0.03, XR - 0.03, wallLane[0], wallLane[1], d);
 toeX(XL, XR, ZF + 0.02, LV1); toeX(XL, GAP[0], ZF + 0.02, LV2);
-planks(XL + 0.03, XL + LAND + 0.03, stairLane[0], stairLane[1], LV1);   // vilplan
-planks(XR - 0.50, XR - 0.03, stairLane[0], stairLane[1], LV2);          // topplan
+planks(XR - 0.50, XR - 0.03, stairLane[0], stairLane[1], LV1);          // vilplan: översta steget på löp 1 (höger ände)
+planks(XL + 0.03, XL + 0.48, stairLane[0], stairLane[1], LV1);          // start på löp 2 (vänster ände)
+planks(XR - 0.50, XR - 0.03, stairLane[0], stairLane[1], LV2);          // topplan (höger ände)
 for (const d of DECKS) { toeZ(ZF + 0.02, ZB, XL + 0.01, d); toeZ(ZF + 0.02, ZB, XR - 0.01, d); toeX(XL, XR, ZB - 0.01, d); }
 // U-konsoler 0,39 (206.039) + U-Plank 19 (319.307) på topplanet: bygger ut golvet över stuprännan mot balkonggolvet
 {
@@ -281,12 +283,15 @@ function flight(xa, xb, ya, yb, n) {
 flight(F1[0], F1[1], 0.0, LV1, 12);
 flight(F2[0], F2[1], LV1, LV2, 12);
 {
+  // skyddsräcke mot trapphålet (mellan gångbanan och trapplöpen) på båda planen
   const zm = (wallLane[1] + stairLane[0]) / 2;
-  for (const y of [LV2 + 0.5, LV2 + 1.0]) tube([XL + 0.02, y, zm], [XR - 0.50, y, zm], 0.018, LED, tower);
-  tube([XR - 0.50, LV2, zm], [XR - 0.50, LV2 + 1.0, zm], 0.015, LED, tower);
-  for (const y of [LV1 + 0.5, LV1 + 1.0]) tube([XL + 0.02, y, zm], [F2[0], y, zm], 0.018, LED, tower);
-  tube([F2[0], LV1, zm], [F2[0], LV1 + 1.0, zm], 0.015, LED, tower);
-  toeX(XL, XL + LAND, stairLane[0], LV1); toeX(XR - 0.5, XR, stairLane[0], LV2);
+  for (const L of [LV1, LV2]) {
+    for (const y of [L + 0.5, L + 1.0]) tube([S0, y, zm], [S1, y, zm], 0.018, LED, tower);
+    tube([S0, L, zm], [S0, L + 1.0, zm], 0.015, LED, tower);
+    tube([S1, L, zm], [S1, L + 1.0, zm], 0.015, LED, tower);
+  }
+  toeX(XR - 0.5, XR, stairLane[0], LV1); toeX(XL, XL + 0.48, stairLane[0], LV1); toeX(XR - 0.5, XR, stairLane[0], LV2);
+  // lucköppning i vilplanet där löp 1 passerar / topplanets trapphål = ej plank (visas av att planken saknas)
 }
 // väggstag +3,5 (strax under topplanet)
 for (const x of xs) {
@@ -326,7 +331,7 @@ const xo = XL - 0.03, xr = XR + 0.03, zo = ZB + 0.03, zw = ZF - 0.03;   // plåt
 // extra horisontaler (stöd för plåten) vid +1,0 / +2,0 / +2,5 på ytterkanterna
 for (const y of [1.0, 2.0, 2.5]) {
   for (const z of zs) ledger([xs[0] + 0.06, y, z], [xs[1] - 0.06, y, z], LED, kskydd);
-  for (const x of xs) ledger([x, y, zs[0] + 0.06], [x, y, zs[1] - 0.06], LED, kskydd);
+  for (const x of xs) { if (x === xs[0] && y < 2.5) continue; ledger([x, y, zs[0] + 0.06], [x, y, zs[1] - 0.06], LED, kskydd); }
 }
 const nL = Math.ceil((XR - XL) / 1.05), wL = (XR - XL) / nL;
 for (let i = 0; i < nL; i++) {
@@ -335,16 +340,16 @@ for (let i = 0; i < nL; i++) {
   trp(wL - 0.01, KH, xc, 0.0, zw, 0);                  // vägg-sida
   for (const y of [0.5, 1.5, 2.4]) for (const dx of [-0.3, 0.3]) { fast(xc + dx, y, zo + 0.025); fast(xc + dx, y, zw - 0.025); }
 }
-trp(ZB - ZF - 0.01, KH, xo, 0.0, (ZF + ZB) / 2, Math.PI / 2);   // vänster kortsida
-// höger kortsida: plåt vid vägg-sidan + sektion över dörren
+trp(ZB - ZF - 0.01, KH, xr, 0.0, (ZF + ZB) / 2, -Math.PI / 2);   // höger kortsida (hel)
+// vänster kortsida = ingång (trappan börjar här): plåt vid vägg-sidan + sektion över dörren
 const DW = 0.95, DH = 2.1, dz1 = ZB - 0.07, dz0 = dz1 - DW;
-trp(dz0 - ZF - 0.01, KH, xr, 0.0, (ZF + dz0) / 2, -Math.PI / 2);
-trp(DW, KH - DH, xr, DH, (dz0 + dz1) / 2, -Math.PI / 2);
-trp(0.06, KH, xr, 0.0, dz1 + 0.035, -Math.PI / 2);
+trp(dz0 - ZF - 0.01, KH, xo, 0.0, (ZF + dz0) / 2, Math.PI / 2);
+trp(DW, KH - DH, xo, DH, (dz0 + dz1) / 2, Math.PI / 2);
+trp(0.06, KH, xo, 0.0, dz1 + 0.035, Math.PI / 2);
 // dörr av plywood på ram (hakas på spirorna), gångjärn vid vägg-sidan
 const PLY = new THREE.MeshStandardMaterial({ map: noiseTex('#d1ad76', ['#c19a62', '#dcbb86', '#b58c54'], 5000, 256, [1, 2]), roughness: 0.8 });
 const FRM = mat(0x8c6a3f, { roughness: 0.9 });
-const doorPivot = new THREE.Group(); doorPivot.position.set(xr + 0.025, 0.02, dz0); kskydd.add(doorPivot);
+const doorPivot = new THREE.Group(); doorPivot.position.set(xo - 0.025, 0.02, dz1); doorPivot.rotation.y = Math.PI; kskydd.add(doorPivot);
 {
   const d = new THREE.Group(); d.position.set(0, 0, DW / 2); doorPivot.add(d);
   const add = (w, h, dd, m, x, y, z) => { const b = box(w, h, dd, m, x, y, z); d.add(b); return b; };
@@ -362,11 +367,33 @@ const doorPivot = new THREE.Group(); doorPivot.position.set(xr + 0.025, 0.02, dz
   for (const y of [0.35, 1.75]) { const hk = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 12), DIAG); hk.position.set(-0.03, y, -DW / 2); hk.rotation.x = Math.PI / 2; d.add(hk); }
 }
 let doorOpen = false;
-function setDoor(o) { doorOpen = o; doorPivot.rotation.y = o ? THREE.MathUtils.degToRad(100) : 0; }
+function setDoor(o) { doorOpen = o; doorPivot.rotation.y = Math.PI + (o ? THREE.MathUtils.degToRad(100) : 0); }
 setDoor(false);
 // dörrens spirhakar syns på spiran
 window.setKlatter = on => { kskydd.visible = on; };
 window.setDoor = setDoor;
+
+// ---------- gångväg (visar hur man går: in, upp, runt, upp) ----------
+const route = new THREE.Group(); scene.add(route);
+{
+  const RM = new THREE.MeshBasicMaterial({ color: 0x1fb04a, depthTest: false, transparent: true, opacity: 0.95 });
+  const zS = (stairLane[0] + stairLane[1]) / 2, zW = (wallLane[0] + wallLane[1]) / 2;
+  const pts = [
+    [XL - 0.9, 0.12, zS], [S0, 0.12, zS], [S1 - 0.05, LV1 + 0.12, zS],       // in och upp löp 1
+    [S1 + 0.15, LV1 + 0.12, zW], [S0 - 0.15, LV1 + 0.12, zW], [S0 - 0.15, LV1 + 0.12, zS],  // runt på gångbanan tillbaka
+    [S1 - 0.05, LV2 + 0.12, zS],                                              // upp löp 2 (samma håll)
+    [S1 + 0.15, LV2 + 0.12, zW], [-0.8, LV2 + 0.12, 0.2], [-0.8, LV2 + 0.12, -0.9],   // ut på balkongen
+  ];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = new THREE.Vector3(...pts[i]), b = new THREE.Vector3(...pts[i + 1]);
+    const d = b.clone().sub(a), L = d.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, L, 6), RM);
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); m.renderOrder = 8; route.add(m);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 10), RM);
+    c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(UP, d.clone().normalize()); c.renderOrder = 8; route.add(c);
+  }
+}
+window.setRoute = on => { route.visible = on; };
 
 // ---------- dimension labels ----------
 const dimGroup = new THREE.Group(); dimGroup.name = 'dim'; scene.add(dimGroup);
@@ -385,6 +412,7 @@ function dline(a, b) {
 dline([TX0c, 0.02, 2.65], [TX1c, 0.02, 2.65]); label('3,07 m (spircentrum)', (TX0c + TX1c) / 2, 0.3, 2.65, 0.85);
 dline([XR + 0.45, 0.02, TZ0c], [XR + 0.45, 0.02, TZ1c]); label('1,40 m', XR + 0.95, 0.3, 1.4, 0.7);
 label('Ytterspiror i liv med hörnet', 1.4, 5.6, 1.6, 1.0);
+label('Ingång (löp 1 börjar här)', XL - 0.9, 0.9, 1.7, 0.8, '#1f6f6b'); label('Gå runt på vilplanet', XL + 1.0, 2.5, 0.2, 0.8, '#1f6f6b');
 label('+5,0 räcke', XL - 0.6, 5.0, 2.2, 0.75); label('+4,0 topplan = balkonggolv', XL - 0.9, 4.0, 2.2, 0.85); label('+2,0 vilplan', XL - 0.6, 2.0, 2.2, 0.75);
 label('Räcke öppnat (grind) – passage', -1.4, 5.5, 0.2, 0.95, '#1f6f6b');
 label('Låga delen: balkong ≈ +4,0', -1.2, 6.6, -1.0, 0.9, '#1f6f6b');
@@ -396,6 +424,8 @@ const views = {
   'Från höger': { p: [10.5, 3.0, 7.0], t: [-2.0, 2.0, 0.8], fov: 45 },
   'Från vänster': { p: [-11.5, 3.0, 7.5], t: [-2.0, 2.2, 0.8], fov: 45 },
   'Nära': { p: [-1.0, 2.0, 7.5], t: [-2.2, 2.2, 1.0], fov: 45 },
+  'Ingång': { p: [-8.0, 1.7, 6.0], t: [-3.0, 1.4, 1.2], fov: 48 },
+  'Vilplan': { p: [4.5, 3.4, 5.2], t: [-1.5, 1.9, 1.3], fov: 50 },
   'Dörr': { p: [5.5, 1.7, 6.5], t: [-1.6, 1.5, 1.2], fov: 45 },
   'Uppifrån': { p: [-2.0, 10.5, 5.5], t: [-2.0, 1.5, 0.3], fov: 45 },
 };
@@ -410,6 +440,8 @@ let hv = true; bh.onclick = () => { hv = !hv; house.visible = hv; bh.textContent
 const bt = document.createElement('button'); bt.className = 'alt'; bt.textContent = 'Dölj torn';
 bt.onclick = () => { tower.visible = !tower.visible; bt.textContent = tower.visible ? 'Dölj torn' : 'Visa torn'; }; bar.appendChild(bt);
 document.getElementById('bHide').onclick = e => { document.body.classList.toggle('compact'); e.target.textContent = document.body.classList.contains('compact') ? 'Mer info' : 'Dölj info'; };
+const br_ = document.createElement('button'); br_.className = 'alt'; br_.textContent = 'Gångväg av/på';
+br_.onclick = () => window.setRoute(!route.visible); bar.appendChild(br_);
 const bk = document.createElement('button'); bk.className = 'opt'; bk.textContent = 'Option: Klätterskydd av/på';
 bk.onclick = () => { window.setKlatter(!kskydd.visible); }; bar.appendChild(bk);
 const bdr = document.createElement('button'); bdr.className = 'opt'; bdr.textContent = 'Dörr öppen/stängd';
@@ -418,6 +450,7 @@ const bp = document.createElement('button'); bp.className = 'alt'; bp.textConten
 bp.onclick = () => { const p = document.getElementById('parts'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }; bar.appendChild(bp);
 const q = new URLSearchParams(location.search);
 if (q.get('notower')) tower.visible = false;
+if (q.get('noroute')) route.visible = false;
 if (q.get('klatter')) window.setKlatter(true);
 if (q.get('dorr') === 'open') window.setDoor(true);
 if (q.get('noinfo')) document.body.classList.add('noinfo');
